@@ -1,11 +1,12 @@
 import { COLS_PITCH as P, TILE, rng, f, svg } from './common.mjs';
+import { stealth, warthog } from './aircraft.mjs';
 
 const THEME = {
-  dark: { lv: ['#161b22', '#0e4429', '#006d32', '#26a641', '#39d353', '#6ff08a'], text: '#8b949e', body: '#8d99a6', shade: '#4d5763', lite: '#c3ccd6', glass: '#1d3a4c', smoke: ['#a3a9b1', '#5d646d', '#2b3036'], ring: '#fff', scorch: '#0a0c10', blade: '#c9d1d9' },
-  light: { lv: ['#ebedf0', '#b6ebc0', '#7bd68e', '#40c463', '#30a14e', '#216e39'], text: '#59636e', body: '#4b5661', shade: '#2c343c', lite: '#7a8793', glass: '#a9d4ea', smoke: ['#8e949c', '#5f666e', '#3c4249'], ring: '#57606a', scorch: '#c4c8ce', blade: '#3c444d' },
+  dark: { lv: ['#161b22', '#0e4429', '#006d32', '#26a641', '#39d353', '#6ff08a'], text: '#8b949e', body: '#8d99a6', shade: '#4d5763', lite: '#c3ccd6', glass: '#1d3a4c', dark: '#2a323b', smoke: ['#a3a9b1', '#5d646d', '#2b3036'], ring: '#fff', scorch: '#0a0c10', blade: '#c9d1d9' },
+  light: { lv: ['#ebedf0', '#b6ebc0', '#7bd68e', '#40c463', '#30a14e', '#216e39'], text: '#59636e', body: '#4b5661', shade: '#2c343c', lite: '#7a8793', glass: '#a9d4ea', dark: '#171c21', smoke: ['#8e949c', '#5f666e', '#3c4249'], ring: '#57606a', scorch: '#c4c8ce', blade: '#3c444d' },
 };
 
-const T = 17, HELI_IN = 0.3, HELI_V = 112, HELI_Y = 34, REGROW = 13.6;
+const T = 17, HELI_IN = 0.3, HELI_V = 112, HELI_Y = 39, REGROW = 13.6;
 const JET_T = 9.7, JET_V = 780, JET_Y = 22;
 
 export function airstrike(cal, theme, frozen = false) {
@@ -87,7 +88,7 @@ export function airstrike(cal, theme, frozen = false) {
     boom += `<g ${at}><circle class="a ring" r="30" style="${dl()}"/>${e}<circle class="a fl" r="30" fill="url(#w)" style="${dl()}"/></g>`;
 
     if (b.rocket) {
-      const x0 = heliX(b.fire) + 8, y0 = HELI_Y + 13, dx = b.X - x0, dy = b.Y - y0, L = Math.hypot(dx, dy), ang = Math.atan2(dy, dx) * 57.2958;
+      const x0 = heliX(b.fire) + 2, y0 = HELI_Y + 7, dx = b.X - x0, dy = b.Y - y0, L = Math.hypot(dx, dy), ang = Math.atan2(dy, dx) * 57.2958;
       let trail = '';
       for (let i = 0; i < 20; i++) {
         const q = (i + .3) / 20;
@@ -123,26 +124,17 @@ export function airstrike(cal, theme, frozen = false) {
 .bob{animation:bob 2.3s ease-in-out infinite alternate}@keyframes bob{from{transform:translateY(-2.5px) rotate(5deg)}to{transform:translateY(2.5px) rotate(8deg)}}
 .rotor{animation:rot .13s linear infinite alternate}@keyframes rot{from{transform:scaleX(1)}to{transform:scaleX(.25)}}
 .tail{animation:spin .25s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
-.jet{animation-name:jet}@keyframes jet{0%,${pc(JET_T)}{transform:translate(${W + 80}px,${JET_Y}px)}${pc(JET_T + jT)},100%{transform:translate(-180px,${JET_Y - 6}px)}}
-.vap{animation-name:vap}@keyframes vap{0%,${pc(JET_T)}{transform:translateX(${W}px);opacity:.5}${pc(JET_T + W / JET_V + .1)}{transform:none;opacity:.5}${pc(JET_T + 3.2)},100%{transform:none;opacity:0}}` + css;
+.jet{animation-name:jet}@keyframes jet{0%,${pc(JET_T)}{transform:translate(${W + 80}px,${JET_Y}px)}${pc(JET_T + jT)},100%{transform:translate(-180px,${JET_Y}px)}}
+.vap{animation-name:vap}@keyframes vap{0%,${pc(JET_T)}{transform:translateX(${W + 108}px);opacity:.5}${pc(JET_T + (W + 108) / JET_V)}{transform:none;opacity:.5}${pc(JET_T + 3.2)},100%{transform:none;opacity:0}}` + css;
   if (frozen) css += `.a{animation-delay:calc(var(--t,0s) - ${f(still, 3)}s)}*{animation-play-state:paused!important}`;
 
   const grad = (id, stops, extra = '') => `<radialGradient id="${id}" ${extra}>${stops.map(([o, col, a]) => `<stop offset="${o}" stop-color="${col}" stop-opacity="${a}"/>`).join('')}</radialGradient>`;
   const [s1, s2, s3] = c.smoke;
   const defs = `<defs>${grad('w', [[0, '#fff', 1], [.35, '#fff3c4', .9], [1, '#ffb347', 0]])}${grad('f', [[0, '#fffbe0', 1], [.28, '#ffd34d', .95], [.58, '#ff7a18', .7], [.82, '#c92a0a', .28], [1, '#7a1503', 0]])}${grad('g', [[0, '#ffe680', 1], [.35, '#ff9a24', .9], [.7, '#d63a0a', .5], [1, '#7a1503', 0]])}${grad('s0', [[0, s1, .95], [.5, s2, .8], [.8, s3, .4], [1, s3, 0]], 'fx=".36" fy=".28"')}${grad('s1', [[0, s2, .95], [.55, s3, .8], [1, s3, 0]], 'fx=".38" fy=".3"')}${grad('s2', [[0, s1, .85], [.45, s2, .7], [1, s3, 0]], 'fx=".42" fy=".25"')}<linearGradient id="v"><stop stop-color="${c.lite}" stop-opacity=".9"/><stop offset="1" stop-color="${c.lite}" stop-opacity=".15"/></linearGradient><linearGradient id="hb" x2="0" y2="1"><stop stop-color="${c.lite}"/><stop offset=".45" stop-color="${c.body}"/><stop offset="1" stop-color="${c.shade}"/></linearGradient></defs>`;
 
-  const heli = `<g class="a heli"><g class="bob">
-<path d="M-12-5L-50-7.5L-57-18H-51.5L-45-9L-12-9Z" fill="url(#hb)"/><path d="M-55-5H-44L-46-7H-53Z" fill="${c.shade}"/>
-<g transform="translate(-54 -14)"><g class="tail"><path d="M0-7V7M-7 0H7" stroke="${c.blade}" stroke-width="1.3"/></g><circle r="7.2" fill="${c.blade}" opacity=".16"/></g>
-<path d="M-9-11.5H7L11-8H-13Z" fill="${c.shade}"/><path d="M-1-15H1.6V-11H-1Z" fill="${c.shade}"/>
-<path d="M-16-6Q-14-9-8-9H9Q17-8.5 21-3.5L27 .5Q29 2.5 27 4.5Q23 7 15 7H-6Q-13 6-16-1Z" fill="url(#hb)"/>
-<path d="M10-7.6Q16-7 19.8-2.8H10Z" fill="${c.glass}"/><path d="M15-1.6H21.4L25.4 1.4H16.5Z" fill="${c.glass}"/><path d="M11-6.8Q15-6 17-4" stroke="#fff" stroke-opacity=".55" fill="none" stroke-width=".9"/>
-<path d="M-7 1H7L5 3.4H-5Z" fill="${c.shade}"/><rect x="-4" y="3.6" width="14" height="4.6" rx="2.1" fill="${c.shade}"/><path d="M9.4 4.4V7.4" stroke="${c.lite}" stroke-width=".9"/>
-<path d="M13 7L15 11M-40-6L-41-1" stroke="${c.shade}" stroke-width="1.5"/><circle cx="15" cy="11.5" r="2.3" fill="${c.shade}"/><circle cx="-41" cy="-.6" r="1.6" fill="${c.shade}"/><path d="M20 6L27 9.5" stroke="${c.shade}" stroke-width="1.5"/>
-<ellipse cy="-15.4" rx="43" ry="2.3" fill="${c.blade}" opacity=".18"/><path class="rotor" d="M-43-15.4H43" stroke="${c.blade}" stroke-width="1.6"/></g></g>`;
+  const heli = `<g class="a heli"><g class="bob">${stealth(c)}</g></g>`;
 
-  const jet = `<rect class="a vap" x="0" y="${JET_Y + 1}" width="${W}" height="2.2" fill="url(#v)" opacity="0"/><g class="a jet"><path d="M40-1.5L70 0L40 3Z" fill="#ffb13d"/><path d="M40-.8L56 0L40 2Z" fill="#fff"/>
-<path d="M-36 1Q-26-3.5-12-4.5L-8-6Q0-9.5 8-5.5L24-5L34-17H41L39-4.5L42-2V2.5L36 4.5H-10Q-26 4-36 1Z" fill="url(#hb)"/><path d="M-11-4.8Q-2-10 6-5.6Z" fill="${c.glass}"/><path d="M-4 1.5L22 8H31L22 1Z" fill="${c.shade}"/><path d="M28 0L41 4.5H45L39-.5Z" fill="${c.shade}"/></g>`;
+  const jet = `<rect class="a vap" x="0" y="${f(JET_Y - 10.2)}" width="${W}" height="2" fill="url(#v)" opacity="0"/><g class="a jet">${warthog(c)}</g>`;
 
   const labels = cal.months.map(m => `<text x="${ox + m.x * P + 2.5}" y="${oy - 6}">${m.name}</text>`).join('');
   return svg(W, H, 'A helicopter and a jet bombing my contribution graph', css, `${defs}<g fill="${c.text}" font-size="10">${labels}</g>${base}${under}${debris}${smoke}${shots}${boom}${jet}${heli}`);
