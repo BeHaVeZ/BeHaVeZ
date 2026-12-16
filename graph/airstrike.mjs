@@ -8,7 +8,7 @@ const THEME = {
 const T = 17, HELI_IN = 0.3, HELI_V = 112, HELI_Y = 34, REGROW = 13.6;
 const JET_T = 9.7, JET_V = 780, JET_Y = 22;
 
-export function airstrike(cal, theme) {
+export function airstrike(cal, theme, frozen = false) {
   const c = THEME[theme], R = rng(4242);
   const ox = 10, oy = 98, W = cal.cols * P + 20, H = oy + 7 * P + 14;
   const cx = x => ox + x * P + P / 2, cy = y => oy + y * P + P / 2;
@@ -54,7 +54,7 @@ export function airstrike(cal, theme) {
     const h = hit.get(d.x + ',' + d.y), X = f(cx(d.x)), Y = f(cy(d.y)), r = `x="${-TILE / 2}" y="${-TILE / 2}" width="${TILE}" height="${TILE}" rx="2"`;
     base += `<rect ${r} transform="translate(${X} ${Y})" fill="${c.lv[h ? 0 : d.l]}"/>`;
     if (!h) continue;
-    under += `<rect class="a ember" ${r} transform="translate(${X} ${Y})" style="animation-delay:${f(h.b.t)}s"/>`;
+    under += `<rect class="a ember" ${r} transform="translate(${X} ${Y})" style="--t:${f(h.b.t)}s"/>`;
     if (!d.l) continue;
     const a = Math.atan2(d.y - h.b.gy, d.x - h.b.gx) + (R() - .5) * .9, k = (26 + R() * 34) / (1 + h.r * .35);
     const vx = Math.cos(a) * k, up = 14 + R() * 34;
@@ -66,7 +66,7 @@ export function airstrike(cal, theme) {
   }
 
   for (const b of blasts) {
-    const at = `transform="translate(${f(b.X)} ${f(b.Y)}) scale(${f(b.size)})"`, dl = (t = 0) => `animation-delay:${f(b.t + t, 3)}s`;
+    const at = `transform="translate(${f(b.X)} ${f(b.Y)}) scale(${f(b.size)})"`, dl = (t = 0) => `--t:${f(b.t + t, 3)}s`;
     const wind = b.rocket ? 16 : -14;
     let s = '', e = '';
     const n = b.rocket ? 9 : 7;
@@ -91,18 +91,20 @@ export function airstrike(cal, theme) {
       let trail = '';
       for (let i = 0; i < 20; i++) {
         const q = (i + .3) / 20;
-        trail += `<circle class="a tr" cx="${f(q * L)}" cy="${f((R() - .5) * 2)}" r="${f(3.6 + R() * 2)}" fill="url(#s${i % 2})" style="animation-delay:${f(b.fire + .42 * q + .03, 3)}s"/>`;
+        trail += `<circle class="a tr" cx="${f(q * L)}" cy="${f((R() - .5) * 2)}" r="${f(3.6 + R() * 2)}" fill="url(#s${i % 2})" style="--t:${f(b.fire + .42 * q + .03, 3)}s"/>`;
       }
-      shots += `<g transform="translate(${f(x0)} ${f(y0)}) rotate(${f(ang)})">${trail}<g class="a rk" style="animation-delay:${f(b.fire, 3)}s;--L:${f(L)}px"><path d="M-13 0L-5-2V2Z" fill="#ffb13d"/><path d="M-9 0L-5-1V1Z" fill="#fff"/><path d="M-6-1.2H1L4 0L1 1.2H-6Z" fill="${c.lite}"/></g><circle class="a mz" r="6" fill="url(#w)" style="animation-delay:${f(b.fire, 3)}s"/></g>`;
+      shots += `<g transform="translate(${f(x0)} ${f(y0)}) rotate(${f(ang)})">${trail}<g class="a rk" style="--t:${f(b.fire, 3)}s;--L:${f(L)}px"><path d="M-13 0L-5-2V2Z" fill="#ffb13d"/><path d="M-9 0L-5-1V1Z" fill="#fff"/><path d="M-6-1.2H1L4 0L1 1.2H-6Z" fill="${c.lite}"/></g><circle class="a mz" r="6" fill="url(#w)" style="--t:${f(b.fire, 3)}s"/></g>`;
     } else {
       const x0 = b.X + 45, y0 = JET_Y + 8;
-      shots += `<g transform="translate(${f(x0)} ${f(y0)})"><g class="a bx" style="animation-delay:${f(b.fire, 3)}s"><g class="a by" style="animation-delay:${f(b.fire, 3)}s;--h:${f(b.Y - y0)}px"><path d="M-4 0Q-3-2 0-1.8L3-1.2L5-2.4V2.4L3 1.2L0 1.8Q-3 2-4 0Z" fill="${c.lite}" transform="rotate(-38)"/></g></g></g>`;
+      shots += `<g transform="translate(${f(x0)} ${f(y0)})"><g class="a bx" style="--t:${f(b.fire, 3)}s"><g class="a by" style="--t:${f(b.fire, 3)}s;--h:${f(b.Y - y0)}px"><path d="M-4 0Q-3-2 0-1.8L3-1.2L5-2.4V2.4L3 1.2L0 1.8Q-3 2-4 0Z" fill="${c.lite}" transform="rotate(-38)"/></g></g></g>`;
     }
   }
 
+  // The frozen version holds the rocket hit nearest the middle.
+  const still = blasts.filter(b => b.rocket).sort((a, b) => Math.abs(a.X - W / 2) - Math.abs(b.X - W / 2))[0].t + .2;
   const s = x => f(x / T * 100, 3) + '%';
   const hx1 = W + 90, hT = (hx1 + 70) / HELI_V, jT = (W + 260) / JET_V;
-  css = `.a{animation-duration:${T}s;animation-iteration-count:infinite;animation-timing-function:linear;animation-fill-mode:both}
+  css = `.a{animation-duration:${T}s;animation-iteration-count:infinite;animation-timing-function:linear;animation-fill-mode:both;animation-delay:var(--t,0s)}
 .sm{animation-name:sm}.fb{animation-name:fb}.sp{animation-name:sp;stroke:#ffd37a;stroke-width:1.5;stroke-linecap:round}.ring{animation-name:ring;fill:none;stroke:${c.ring}}.fl{animation-name:fl}.ember{animation-name:em}
 .tr{animation-name:tr}.rk{animation-name:rk}.mz{animation-name:mz}.bx{animation-name:bx}.by{animation-name:by}
 @keyframes sm{0%{opacity:0;transform:translate(0,0) scale(.3);animation-timing-function:cubic-bezier(.05,.7,.3,1)}${s(.45)}{opacity:.95;transform:translate(var(--x),var(--y)) scale(1.15);animation-timing-function:cubic-bezier(.2,.4,.6,1)}${s(1.7)}{opacity:.62}${s(4.2)},100%{opacity:0;transform:translate(var(--X),var(--Y)) scale(var(--k))}}
@@ -123,6 +125,7 @@ export function airstrike(cal, theme) {
 .tail{animation:spin .25s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
 .jet{animation-name:jet}@keyframes jet{0%,${pc(JET_T)}{transform:translate(${W + 80}px,${JET_Y}px)}${pc(JET_T + jT)},100%{transform:translate(-180px,${JET_Y - 6}px)}}
 .vap{animation-name:vap}@keyframes vap{0%,${pc(JET_T)}{transform:translateX(${W}px);opacity:.5}${pc(JET_T + W / JET_V + .1)}{transform:none;opacity:.5}${pc(JET_T + 3.2)},100%{transform:none;opacity:0}}` + css;
+  if (frozen) css += `.a{animation-delay:calc(var(--t,0s) - ${f(still, 3)}s)}*{animation-play-state:paused!important}`;
 
   const grad = (id, stops, extra = '') => `<radialGradient id="${id}" ${extra}>${stops.map(([o, col, a]) => `<stop offset="${o}" stop-color="${col}" stop-opacity="${a}"/>`).join('')}</radialGradient>`;
   const [s1, s2, s3] = c.smoke;

@@ -68,6 +68,8 @@ A research-driven prototype exploring Player-Centric Dynamic Difficulty Adjustme
 </p>
 
 <picture>
+  <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/BeHaVeZ/BeHaVeZ/output/airstrike-still-dark.svg">
+  <source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/BeHaVeZ/BeHaVeZ/output/airstrike-still-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/BeHaVeZ/BeHaVeZ/output/airstrike-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/BeHaVeZ/BeHaVeZ/output/airstrike-light.svg">
   <img alt="A helicopter and a jet bombing my contribution graph" src="https://raw.githubusercontent.com/BeHaVeZ/BeHaVeZ/output/airstrike-light.svg">

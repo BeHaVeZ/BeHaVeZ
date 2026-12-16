@@ -17,5 +17,8 @@ if (!res.ok || json.errors || !json.data?.user) throw new Error(`GitHub API ${re
 
 const cal = parseCalendar(json);
 fs.mkdirSync('dist', { recursive: true });
-for (const theme of ['dark', 'light']) fs.writeFileSync(`dist/airstrike-${theme}.svg`, airstrike(cal, theme));
+for (const theme of ['dark', 'light']) {
+  fs.writeFileSync(`dist/airstrike-${theme}.svg`, airstrike(cal, theme));
+  fs.writeFileSync(`dist/airstrike-still-${theme}.svg`, airstrike(cal, theme, true));
+}
 console.log(`${cal.total} contributions over ${cal.cols} weeks`);

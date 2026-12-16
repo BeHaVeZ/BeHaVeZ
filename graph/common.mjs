@@ -34,8 +34,7 @@ export const FONT = `-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Hel
 export function svg(w, h, title, css, body) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="${title}">
 <title>${title}</title>
-<style>text{font-family:${FONT}}${css}
-@media (prefers-reduced-motion:reduce){*{animation-play-state:paused!important}}</style>
+<style>text{font-family:${FONT}}${css}</style>
 ${body}
 </svg>`;
 }
